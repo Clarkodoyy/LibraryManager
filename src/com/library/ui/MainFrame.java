@@ -107,6 +107,7 @@ public class MainFrame extends JFrame {
     private JPanel createButtonPanel() {
         JPanel buttonPanel = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add Book");
+        JButton addMagazineButton = new JButton("Add Magazine");
         JButton editButton = new JButton("Edit Selected");
         JButton saveButton = new JButton("Save Changes");
         JButton deleteButton = new JButton("Delete");
@@ -114,6 +115,7 @@ public class MainFrame extends JFrame {
         JButton returnButton = new JButton("Return");
 
         buttonPanel.add(addButton);
+        buttonPanel.add(addMagazineButton);
         buttonPanel.add(editButton);
         buttonPanel.add(saveButton);
         buttonPanel.add(deleteButton);
@@ -121,6 +123,7 @@ public class MainFrame extends JFrame {
         buttonPanel.add(returnButton);
 
         addButton.addActionListener(e -> addBook());
+        addMagazineButton.addActionListener(e -> addMagazine());
         editButton.addActionListener(e -> startEdit());
         saveButton.addActionListener(e -> saveEdit());
         deleteButton.addActionListener(e -> deleteItem());
@@ -179,6 +182,25 @@ public class MainFrame extends JFrame {
             clearForm();
         } catch (NumberFormatException ex) {
             showError("Year must be a whole number (for example 1999).");
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void addMagazine() {
+        String issueText = JOptionPane.showInputDialog(this, "Issue number:");
+        if (issueText == null) {
+            return;
+        }
+        try {
+            int year = Integer.parseInt(yearField.getText().trim());
+            int issueNumber = Integer.parseInt(issueText.trim());
+            Magazine magazine = new Magazine(library.getNextId(), titleField.getText(), year, issueNumber);
+            library.add(magazine);
+            refreshTable();
+            clearForm();
+        } catch (NumberFormatException ex) {
+            showError("Year and issue number must be whole numbers.");
         } catch (IllegalArgumentException ex) {
             showError(ex.getMessage());
         }
