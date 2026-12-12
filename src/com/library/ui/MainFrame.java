@@ -11,15 +11,15 @@ import java.util.ArrayList;
 
 public class MainFrame extends JFrame {
 
-    private Library library = new Library();
+    private final Library library = new Library();
 
-    private JTextField titleField = new JTextField(15);
-    private JTextField authorField = new JTextField(15);
-    private JTextField yearField = new JTextField(15);
-    private String[] genres = {"Fiction", "Non-Fiction", "Science", "History", "Fantasy", "Mystery", "Other"};
-    private JComboBox<String> genreBox = new JComboBox<>(genres);
+    private final JTextField titleField = new JTextField(15);
+    private final JTextField authorField = new JTextField(15);
+    private final JTextField yearField = new JTextField(15);
+    private final String[] genres = {"Fiction", "Non-Fiction", "Science", "History", "Fantasy", "Mystery", "Other"};
+    private final JComboBox<String> genreBox = new JComboBox<>(genres);
 
-    private JTextField searchField = new JTextField(15);
+    private final JTextField searchField = new JTextField(15);
 
     private DefaultTableModel tableModel;
     private JTable table;
@@ -113,8 +113,7 @@ public class MainFrame extends JFrame {
         tableModel.setRowCount(0);
 
         for (LibraryItem item : shownItems) {
-            if (item instanceof Book) {
-                Book book = (Book) item;
+            if (item instanceof Book book) {
                 tableModel.addRow(new Object[]{book.getTitle(), book.getAuthor(),
                         book.getYear(), book.getGenre(), book.getStatus()});
             } else {
