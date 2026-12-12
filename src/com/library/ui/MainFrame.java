@@ -2,24 +2,27 @@ package com.library.ui;
 
 import com.library.model.Book;
 import com.library.model.LibraryItem;
+import com.library.model.Magazine;
 import com.library.service.Library;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 public class MainFrame extends JFrame {
 
-    private final Library library = new Library();
+    private Library library = new Library();
 
-    private final JTextField titleField = new JTextField(15);
-    private final JTextField authorField = new JTextField(15);
-    private final JTextField yearField = new JTextField(15);
-    private final String[] genres = {"Fiction", "Non-Fiction", "Science", "History", "Fantasy", "Mystery", "Other"};
-    private final JComboBox<String> genreBox = new JComboBox<>(genres);
+    private JTextField titleField = new JTextField(15);
+    private JTextField authorField = new JTextField(15);
+    private JTextField yearField = new JTextField(15);
+    private String[] genres = {"Fiction", "Non-Fiction", "Science", "History", "Fantasy", "Mystery", "Other"};
+    private JComboBox<String> genreBox = new JComboBox<>(genres);
 
-    private final JTextField searchField = new JTextField(15);
+    private JTextField searchField = new JTextField(15);
 
     private DefaultTableModel tableModel;
     private JTable table;
@@ -85,6 +88,19 @@ public class MainFrame extends JFrame {
         table = new JTable(tableModel);
         table.setAutoCreateRowSorter(true);
 
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    LibraryItem item = getSelectedItem();
+                    if (item != null) {
+                        JOptionPane.showMessageDialog(MainFrame.this, item.getDetails(),
+                                "Item Details", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                }
+            }
+        });
+
         return new JScrollPane(table);
     }
 
@@ -94,16 +110,22 @@ public class MainFrame extends JFrame {
         JButton editButton = new JButton("Edit Selected");
         JButton saveButton = new JButton("Save Changes");
         JButton deleteButton = new JButton("Delete");
+        JButton borrowButton = new JButton("Borrow");
+        JButton returnButton = new JButton("Return");
 
         buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(saveButton);
         buttonPanel.add(deleteButton);
+        buttonPanel.add(borrowButton);
+        buttonPanel.add(returnButton);
 
         addButton.addActionListener(e -> addBook());
         editButton.addActionListener(e -> startEdit());
         saveButton.addActionListener(e -> saveEdit());
         deleteButton.addActionListener(e -> deleteItem());
+        borrowButton.addActionListener(e -> borrowItem());
+        returnButton.addActionListener(e -> returnItem());
 
         return buttonPanel;
     }
@@ -113,7 +135,8 @@ public class MainFrame extends JFrame {
         tableModel.setRowCount(0);
 
         for (LibraryItem item : shownItems) {
-            if (item instanceof Book book) {
+            if (item instanceof Book) {
+                Book book = (Book) item;
                 tableModel.addRow(new Object[]{book.getTitle(), book.getAuthor(),
                         book.getYear(), book.getGenre(), book.getStatus()});
             } else {
@@ -211,5 +234,39 @@ public class MainFrame extends JFrame {
             }
             refreshTable();
         }
+    }
+
+    private void borrowItem() {
+        LibraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        if (item.isBorrowed()) {
+            showError("This item is already borrowed.");
+            return;
+        }
+        String name = JOptionPane.showInputDialog(this, "Borrower's name:");
+        if (name == null) {
+            return;
+        }
+        try {
+            item.borrow(name);
+            refreshTable();
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void returnItem() {
+        LibraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        if (!item.isBorrowed()) {
+            showError("This item is not borrowed.");
+            return;
+        }
+        item.returnItem();
+        refreshTable();
     }
 }
